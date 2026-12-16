@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小棲所｜圖片素材索引（35 張）</title>
+  <style>
+    :root {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      color: #26382d;
+      background: #f4f3ec;
+      --paper: #fffefa;
+      --line: #e4e6dc;
+      --muted: #7f8c81;
+      --accent: #526e55;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 24px 56px;
+      max-width: 1240px;
+      margin-inline: auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font: inherit;
+      font-size: 13px;
+      color: inherit;
+      width: 210px;
+    }
+
+    .bg-switch {
+      display: inline-flex;
+      background: #e9ece2;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .bg-btn {
+      border: 0;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 12px;
+      color: #627064;
+      cursor: pointer;
+    }
+
+    .bg-btn.active {
+      background: var(--paper);
+      color: #26382d;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+    }
+
+    section {
+      margin-bottom: 30px;
+    }
+
+    .group-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .group-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .group-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .15s, border-color .15s;
+    }
+
+    .card:hover {
+      border-color: #b8c8b3;
+      transform: translateY(-1px);
+    }
+
+    .thumb {
+      aspect-ratio: 1 / 1;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #eef1e8;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    body[data-bg="checker"] .thumb {
+      background-color: #f3f4ef;
+      background-image:
+        linear-gradient(45deg, #e2e5dc 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e5dc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e5dc 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e5dc 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    body[data-bg="dark"] .thumb {
+      background-color: #162024;
+    }
+
+    .thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .meta {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .key {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: #edf1e8;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .file-btn {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      cursor: pointer;
+      word-break: break-all;
+    }
+
+    .file-btn:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .dims {
+      font-size: 11px;
+      color: #9ba59b;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      background: #3e5643;
+      color: #f9faf3;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body data-bg="checker">
+  <header>
+    <div>
+      <h1>小棲所｜圖片素材索引</h1>
+      <p class="subtitle">共 9 類、35 張現行使用中素材（點擊檔名可複製路徑）</p>
+    </div>
+    <div class="toolbar">
+      <input class="search" id="searchInput" type="search" placeholder="搜尋名稱、key 或檔名…" aria-label="搜尋素材" />
+      <div class="bg-switch" role="group" aria-label="預覽底色">
+        <button class="bg-btn active" type="button" data-bg="checker">透明格</button>
+        <button class="bg-btn" type="button" data-bg="light">淺底</button>
+        <button class="bg-btn" type="button" data-bg="dark">深底</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="catalog"></main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const groups = [
+      {
+        title: '飼養箱縮圖',
+        slot: 'tankIcons',
+        items: [
+          ['林間小屋', 'tank 1', 'box_icon_moss_round.png'],
+          ['苔光角落', 'tank 2', 'box_icon_forest_round.png'],
+          ['峽谷岩隅', 'tank 3', 'box_icon_rock_round.png']
+        ]
+      },
+      {
+        title: '背景',
+        slot: 'backdrop',
+        items: [
+          ['空白飼養箱', 'basic', 'background_basic.png'],
+          ['綠谷森林', 'valley', 'background_forest-valley.png'],
+          ['暖色峽谷', 'canyon', 'background_forest-canyon.png'],
+          ['夜間森林', 'night', 'background_forest-night.png']
+        ]
+      },
+      {
+        title: '巨人守宮',
+        slot: 'leachianus',
+        items: [
+          ['森林橄欖（森森）', '01', 'gecko_leachianus-01.png'],
+          ['深岩灰（小墨）', '02', 'gecko_leachianus-02.png'],
+          ['暖岩棕（栗子）', '03', 'gecko_leachianus-03.png'],
+          ['霧沙米（沙沙）', '04', 'gecko_leachianus-04.png']
+        ]
+      },
+      {
+        title: '睫角守宮',
+        slot: 'crested',
+        items: [
+          ['暖陽橘（小橘）', '01', 'gecko_crested-01.png'],
+          ['柔霧黃（柚子）', '02', 'gecko_crested-02.png'],
+          ['炭岩黑（芝麻）', '03', 'gecko_crested-03.png'],
+          ['奶油白（麻糬）', '04', 'gecko_crested-04.png']
+        ]
+      },
+      {
+        title: '攀爬植物',
+        slot: 'canopy',
+        items: [
+          ['心葉蔓綠絨', 'pothos', 'plant_climb-pothos.png'],
+          ['鹿角蕨', 'fern', 'plant_climb-air-fern.png'],
+          ['空氣鳳梨', 'bromeliad', 'plant_climb-fern.png'],
+          ['龜背芋', 'monstera', 'plant_climb-monstera.png']
+        ]
+      },
+      {
+        title: '橫枝',
+        slot: 'midBranch',
+        items: [
+          ['分岔樹枝', 'fork', 'branch_mid-forked.png'],
+          ['圓木樹枝', 'cork', 'branch_mid-cork.png'],
+          ['弧形藤枝', 'curved', 'branch_mid-curved.png'],
+          ['高分岔枝', 'highFork', 'branch_high-forked.png']
+        ]
+      },
+      {
+        title: '躲避屋',
+        slot: 'hide',
+        items: [
+          ['簡約陶土屋', 'basic', 'house_basic.png'],
+          ['苔光木屋', 'lightMoss', 'house_light-moss.png'],
+          ['深色圓木屋', 'darkRound', 'house_dark-round.png'],
+          ['樹皮中空屋', 'darkBark', 'house_dark-bark.png']
+        ]
+      },
+      {
+        title: '底層植物',
+        slot: 'ground',
+        items: [
+          ['苔蘚與小蕨', 'mossFern', 'plant_ground-terrestrial-fern.png'],
+          ['迷你鳳梨科', 'bromeliad', 'plant_ground-bromeliad.png'],
+          ['地生蕨', 'fern', 'plant_ground-fern-cluster.png'],
+          ['小龜背芋', 'monstera', 'plant_ground-mini-monstera.png']
+        ]
+      },
+      {
+        title: '地面',
+        slot: 'substrate',
+        items: [
+          ['天然樹皮碎屑', 'bark', 'substrate_bark.png'],
+          ['苔蘚地毯', 'moss', 'substrate_moss.png'],
+          ['落葉鋪面', 'leaflitter', 'substrate_leaf-litter.png'],
+          ['中性紙墊', 'paper', 'substrate_paper.png']
+        ]
+      }
+    ];
+
+    const root = document.getElementById('catalog');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    root.innerHTML = groups
+      .map(
+        (g) => `
+          <section data-group="${g.title} ${g.slot}">
+            <div class="group-head">
+              <div class="group-title">${g.title}</div>
+              <div class="group-meta">${g.slot} ・ ${g.items.length} 張</div>
+            </div>
+            <div class="grid">
+              ${g.items
+                .map(
+                  ([name, key, file]) => `
+                    <article class="card" data-search="${(g.title + ' ' + g.slot + ' ' + name + ' ' + key + ' ' + file).toLowerCase()}">
+                      <div class="thumb">
+                        <img src="images/${file}" alt="${name}" loading="lazy" />
+                      </div>
+                      <div class="meta">
+                        <div class="row">
+                          <span class="name">${name}</span>
+                          <span class="key">${key}</span>
+                        </div>
+                        <button class="file-btn" type="button" data-copy="assets/images/${file}" title="點擊複製路徑">${file}</button>
+                        <div class="dims">載入中…</div>
+                      </div>
+                    </article>`
+                )
+                .join('')}
+            </div>
+          </section>`
+      )
+      .join('');
+
+    document.querySelectorAll('.card img').forEach((img) => {
+      const dims = img.closest('.card').querySelector('.dims');
+      const update = () => {
+        dims.textContent = img.naturalWidth ? `${img.naturalWidth} × ${img.naturalHeight} px` : '載入失敗';
+      };
+      if (img.complete) update();
+      else img.addEventListener('load', update);
+      img.addEventListener('error', () => { dims.textContent = '載入失敗'; });
+    });
+
+    document.querySelectorAll('.file-btn').forEach((btn) => {
+      btn.onclick = async () => {
+        const text = btn.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`已複製：${text}`);
+        } catch {
+          showToast(text);
+        }
+      };
+    });
+
+    document.querySelectorAll('.bg-btn').forEach((btn) => {
+      btn.onclick = () => {
+        document.body.dataset.bg = btn.dataset.bg;
+        document.querySelectorAll('.bg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      };
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('section').forEach((sec) => {
+        let visible = 0;
+        sec.querySelectorAll('.card').forEach((card) => {
+          const match = !q || card.dataset.search.includes(q);
+          card.classList.toggle('hidden', !match);
+          if (match) visible++;
+        });
+        sec.classList.toggle('hidden', visible === 0);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f3ec" />
+  <meta name="description" content="小棲所：一座可以親手佈置、安靜陪伴的樹棲守宮生態缸。" />
+  <title>小棲所｜樹棲守宮觀察室</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand" aria-label="小棲所">
+        <div class="brand-mark">
+          <i data-lucide="leaf" aria-hidden="true"></i>
+        </div>
+        <div>
+          <div class="brand-name">小棲所</div>
+          <div class="brand-sub">A LITTLE WILD</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <button class="time-toggle" id="dayToggle" type="button" aria-pressed="false">
+          <span class="toggle-icon" id="timeIcon"><i data-lucide="sun" aria-hidden="true"></i></span>
+          <span id="timeLabel">白日・柔光</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel tanks-panel" aria-label="選擇飼養箱">
+        <div class="panel-label">我的小小棲所</div>
+        <div class="tank-list" id="tankList"></div>
+        <div class="tanks-footer">輕點守宮，看看牠的反應</div>
+      </aside>
+
+      <section class="scene-column" aria-label="生態缸觀察區">
+        <div class="scene-top">
+          <div class="scene-heading">
+            <button class="icon-btn mini-btn focus-only" id="prevTankButton" type="button" title="上一座飼養箱" aria-label="上一座飼養箱">
+              <i data-lucide="chevron-left" aria-hidden="true"></i>
+            </button>
+            <div class="scene-title" id="sceneTitle">林間小屋</div>
+            <button class="icon-btn mini-btn focus-only" id="nextTankButton" type="button" title="下一座飼養箱" aria-label="下一座飼養箱">
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="scene-actions">
+            <button class="icon-btn pill-btn" id="mistButton" type="button" title="噴霧保濕" aria-label="噴霧保濕">
+              <i data-lucide="droplets" aria-hidden="true"></i>
+              <span>噴霧</span>
+            </button>
+            <button class="icon-btn focus-only" id="focusDayToggle" type="button" title="切換日夜" aria-label="切換日夜" aria-pressed="false">
+              <i data-lucide="sun" aria-hidden="true"></i>
+            </button>
+            <button class="icon-btn" id="soundButton" type="button" title="開啟環境音" aria-label="開啟環境音" aria-pressed="false">
+              <i data-lucide="volume-x" aria-hidden="true"></i>
+            </button>
+            <button class="icon-btn" id="undoButton" type="button" title="復原上一步" aria-label="復原上一步" disabled>
+              <i data-lucide="undo-2" aria-hidden="true"></i>
+            </button>
+            <button class="icon-btn" id="resetButton" type="button" title="還原此箱原始預設" aria-label="還原此箱原始預設">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            </button>
+            <button class="icon-btn pill-btn" id="focusButton" type="button" title="收合選單，只留飼養箱觀賞" aria-label="收合選單，只留飼養箱觀賞" aria-pressed="false">
+              <i data-lucide="minimize-2" aria-hidden="true"></i>
+              <span>觀賞</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="terrarium day" id="terrarium">
+          <div class="glass-glow"></div>
+          <div class="mist-overlay" id="mistOverlay" aria-hidden="true">
+            <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <radialGradient id="mistWash" cx="50%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#f7faf4" stop-opacity=".34" />
+                  <stop offset="65%" stop-color="#eef5ea" stop-opacity=".18" />
+                  <stop offset="100%" stop-color="#eef5ea" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect x="30" y="24" width="540" height="752" rx="26" fill="url(#mistWash)" />
+              <g stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".58">
+                <line class="rain-drop" x1="115" y1="120" x2="115" y2="132" />
+                <line class="rain-drop" x1="210" y1="210" x2="210" y2="222" style="animation-delay:-1.1s" />
+                <line class="rain-drop" x1="305" y1="150" x2="305" y2="162" style="animation-delay:-2.3s" />
+                <line class="rain-drop" x1="395" y1="260" x2="395" y2="272" style="animation-delay:-.6s" />
+                <line class="rain-drop" x1="470" y1="185" x2="470" y2="197" style="animation-delay:-1.8s" />
+                <line class="rain-drop" x1="165" y1="360" x2="165" y2="372" style="animation-delay:-3s" />
+                <line class="rain-drop" x1="350" y1="410" x2="350" y2="422" style="animation-delay:-1.5s" />
+                <line class="rain-drop" x1="435" y1="330" x2="435" y2="342" style="animation-delay:-2.7s" />
+              </g>
+            </svg>
+          </div>
+          <svg id="sceneSvg" viewBox="0 0 600 800" role="img" aria-label="一座直式、枝葉茂盛的樹棲守宮飼養箱" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="scene-bottom">
+          <div class="companion">
+            <span class="companion-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span>
+            <span id="companionText">柚子今天在中層枝條上歇了一會兒。</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel controls" aria-label="飼養箱設定">
+        <div class="control-head">
+          <div class="control-heading">細心佈置</div>
+        </div>
+        <div class="controls-grid">
+          <section class="section">
+            <div class="section-title">住在這裡的是</div>
+            <div class="species-select" id="speciesSelect">
+              <button class="species-btn selected" data-species="leachianus" type="button">巨人守宮</button>
+              <button class="species-btn" data-species="crested" type="button">睫角守宮</button>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-title">牠的顏色</div>
+            <div class="swatches" id="swatches"></div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <div class="section-title">從喜歡的氛圍開始</div>
+              <span class="mode-pill" id="modePill">原始預設</span>
+            </div>
+            <div class="preset-row" id="presetRow">
+              <button class="preset-btn" data-preset="starter" type="button"><span><i data-lucide="home" aria-hidden="true"></i></span>新手套組</button>
+              <button class="preset-btn" data-preset="simple" type="button"><span><i data-lucide="sprout" aria-hidden="true"></i></span>簡約</button>
+              <button class="preset-btn" data-preset="forest" type="button"><span><i data-lucide="trees" aria-hidden="true"></i></span>森林</button>
+              <button class="preset-btn" data-preset="lush" type="button"><span><i data-lucide="flower-2" aria-hidden="true"></i></span>繁茂</button>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-title">慢慢挑選每個位置</div>
+            <div class="slots-list" id="slotsList"></div>
+          </section>
+        </div>
+
+        <div class="control-footer">
+          <button class="text-button" id="clearAllButton" type="button">清空擺設</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="modalTitle">挑選一件小物</div>
+          <div class="modal-subtitle" id="modalSubtitle">替這個位置換上新的樣子。</div>
+        </div>
+        <button class="modal-close" id="modalClose" type="button" aria-label="關閉"><i data-lucide="x" aria-hidden="true"></i></button>
+      </div>
+      <div class="item-grid" id="itemGrid"></div>
+      <div class="modal-bottom">
+        <button class="clear-slot" id="clearSlot" type="button">移除此位置的物件</button>
+        <button class="done-button" id="doneButton" type="button">完成</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
