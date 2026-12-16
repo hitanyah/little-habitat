@@ -204,6 +204,7 @@
   let toastTimer;
   let mistTimer;
   let mistFadeTimer;
+  let reactRaf = null;
   let customNote = '';
   let isFocus = false;
   let isSoundOn = false;
@@ -739,10 +740,18 @@
         ? { x: 34, y: t.species === 'crested' ? 514 : 484 }
         : { x: 195, y: 545 };
 
+    const reduceMotion = document.documentElement.classList.contains('reduce-motion');
+    const breatheAnim = reduceMotion
+      ? ''
+      : `<animateTransform attributeName="transform" type="translate" values="0 0; 0 -2.5; 0 0" dur="${night ? '7s' : '5s'}" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"/>`;
+
     const gecko = `
       <g id="geckoNode" class="gecko-hit" transform="translate(${geckoPos.x} ${geckoPos.y})" role="button" tabindex="0" aria-label="輕點看看${petName()}">
-        <g class="gecko" id="geckoBody">
-          <image href="${geckoImage}" x="0" y="0" width="${geckoSize}" height="${geckoSize}" preserveAspectRatio="xMidYMid meet"/>
+        <g id="geckoBody">
+          <g class="gecko-breathe">
+            ${breatheAnim}
+            <image href="${geckoImage}" x="0" y="0" width="${geckoSize}" height="${geckoSize}" preserveAspectRatio="xMidYMid meet"/>
+          </g>
         </g>
       </g>`;
 
@@ -818,12 +827,7 @@
       const react = (e) => {
         e.stopPropagation();
         const body = $('#geckoBody');
-        if (body) {
-          body.classList.remove('react');
-          void body.getBoundingClientRect();
-          body.classList.add('react');
-          body.onanimationend = () => body.classList.remove('react');
-        }
+        if (body) animateGeckoReact(body, geckoSize);
         const line = petReactions[Math.floor(Math.random() * petReactions.length)];
         customNote = `${petName()}${line}`;
         $('#companionText').textContent = customNote;
@@ -838,6 +842,42 @@
     }
   }
 
+  function animateGeckoReact(body, size) {
+    if (reactRaf) cancelAnimationFrame(reactRaf);
+    const cx = size / 2;
+    const cy = size / 2;
+    const duration = 650;
+    const start = performance.now();
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+    function step(now) {
+      const p = Math.min(1, (now - start) / duration);
+      let ty = 0;
+      let rot = 0;
+      if (p < 0.35) {
+        const k = ease(p / 0.35);
+        ty = -7 * k;
+        rot = -3.2 * k;
+      } else if (p < 0.7) {
+        const k = ease((p - 0.35) / 0.35);
+        ty = -7 + 5.5 * k;
+        rot = -3.2 + 5.0 * k;
+      } else {
+        const k = ease((p - 0.7) / 0.3);
+        ty = -1.5 * (1 - k);
+        rot = 1.8 * (1 - k);
+      }
+      body.setAttribute('transform', `translate(0 ${ty.toFixed(2)}) rotate(${rot.toFixed(2)} ${cx} ${cy})`);
+      if (p < 1) {
+        reactRaf = requestAnimationFrame(step);
+      } else {
+        body.removeAttribute('transform');
+        reactRaf = null;
+      }
+    }
+    reactRaf = requestAnimationFrame(step);
+  }
+
   function plant(kind, x, y, slot) {
     const imageMap = {
       pothos: 'assets/images/plant_climb-pothos.png',
@@ -850,7 +890,14 @@
     const size = slot === 'canopy' ? 545 : slot === 'ground' ? 155 : 150;
     const sway = slot === 'midPlant' ? 'leaf-sway delay' : 'leaf-sway';
     const rotate = slot === 'canopy' ? ` rotate(10 ${size / 2} ${size})` : '';
-    return `<g transform="translate(${x - size / 2} ${y - size})${rotate}"><g class="${sway}"><image href="${image}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/></g></g>`;
+    const reduceMotion = document.documentElement.classList.contains('reduce-motion');
+    const deg = state.night ? 1 : 1.8;
+    const dur = state.night ? '18s' : '11s';
+    const begin = slot === 'ground' ? '-3.5s' : '0s';
+    const swayAnim = reduceMotion
+      ? ''
+      : `<animateTransform attributeName="transform" type="rotate" values="-${deg} ${size / 2} ${size}; ${deg} ${size / 2} ${size}; -${deg} ${size / 2} ${size}" dur="${dur}" begin="${begin}" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"/>`;
+    return `<g transform="translate(${x - size / 2} ${y - size})${rotate}"><g class="${sway}">${swayAnim}<image href="${image}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/></g></g>`;
   }
 
   function branch(kind, x, y, slot) {

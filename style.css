@@ -945,35 +945,9 @@ select:focus-visible {
 }
 
 /* Scene Animations & Filters */
-.day .leaf-sway {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  will-change: transform;
-  animation: sway 7s ease-in-out infinite alternate;
-}
-
-.day .leaf-sway.delay {
-  animation-delay: -3.5s;
-}
-
 .night .firefly {
   will-change: opacity;
   animation: glow 3.5s ease-in-out infinite alternate;
-}
-
-.gecko {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  will-change: transform;
-  animation: gecko-breathe 5s ease-in-out infinite;
-}
-
-.gecko.react {
-  animation: gecko-react .65s ease-in-out;
-}
-
-.night .gecko {
-  animation-duration: 7s;
 }
 
 .rain-drop {
@@ -1214,23 +1188,6 @@ select:focus-visible {
   animation-duration: .01ms !important;
   animation-iteration-count: 1 !important;
   scroll-behavior: auto !important;
-}
-
-@keyframes sway {
-  from { transform: rotate(-1.6deg); }
-  to { transform: rotate(1.6deg); }
-}
-
-@keyframes gecko-breathe {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-
-@keyframes gecko-react {
-  0% { transform: translateY(0) rotate(0); }
-  35% { transform: translateY(-5px) rotate(-2.5deg); }
-  70% { transform: translateY(-1px) rotate(1.5deg); }
-  100% { transform: translateY(0) rotate(0); }
 }
 
 @keyframes glow {
