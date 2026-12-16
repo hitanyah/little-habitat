@@ -213,8 +213,11 @@
     let masterGain = null;
     let breezeFilter = null;
     let breezeGain = null;
+    let breezeLfo = null;
+    let breezeLfoGain = null;
     let leafFilter = null;
     let leafGain = null;
+    let leafLfo = null;
     let noiseBuffer = null;
     let nightTimer = null;
 
@@ -250,8 +253,21 @@
       if (ctx) return true;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return false;
+      if (navigator.audioSession) {
+        try {
+          navigator.audioSession.type = 'playback';
+        } catch {}
+      }
       ctx = new AudioCtx();
       noiseBuffer = createPinkNoiseBuffer(ctx);
+
+      // Unlock iOS WebKit audio thread inside user gesture
+      try {
+        const unlock = ctx.createBufferSource();
+        unlock.buffer = ctx.createBuffer(1, 1, 22050);
+        unlock.connect(ctx.destination);
+        unlock.start(0);
+      } catch {}
 
       masterGain = ctx.createGain();
       masterGain.gain.value = 0.0001;
@@ -264,17 +280,17 @@
 
       breezeFilter = ctx.createBiquadFilter();
       breezeFilter.type = 'lowpass';
-      breezeFilter.frequency.value = 380;
+      breezeFilter.frequency.value = 320;
       breezeFilter.Q.value = 0.6;
 
       breezeGain = ctx.createGain();
-      breezeGain.gain.value = 0.24;
+      breezeGain.gain.value = 0.15;
 
-      const breezeLfo = ctx.createOscillator();
+      breezeLfo = ctx.createOscillator();
       breezeLfo.type = 'sine';
-      breezeLfo.frequency.value = 0.08;
-      const breezeLfoGain = ctx.createGain();
-      breezeLfoGain.gain.value = 95;
+      breezeLfo.frequency.value = 0.075;
+      breezeLfoGain = ctx.createGain();
+      breezeLfoGain.gain.value = 75;
       breezeLfo.connect(breezeLfoGain);
       breezeLfoGain.connect(breezeFilter.frequency);
 
@@ -293,13 +309,13 @@
       leafFilter.Q.value = 1.1;
 
       leafGain = ctx.createGain();
-      leafGain.gain.value = 0.035;
+      leafGain.gain.value = 0.022;
 
-      const leafLfo = ctx.createOscillator();
+      leafLfo = ctx.createOscillator();
       leafLfo.type = 'sine';
-      leafLfo.frequency.value = 0.055;
+      leafLfo.frequency.value = 0.05;
       const leafLfoGain = ctx.createGain();
-      leafLfoGain.gain.value = 0.018;
+      leafLfoGain.gain.value = 0.01;
       leafLfo.connect(leafLfoGain);
       leafLfoGain.connect(leafGain.gain);
 
@@ -352,31 +368,47 @@
       if (!ctx) return;
       const now = ctx.currentTime;
       if (state.night) {
-        breezeFilter.frequency.setTargetAtTime(220, now, 0.7);
-        breezeGain.gain.setTargetAtTime(0.18, now, 0.7);
-        leafGain.gain.setTargetAtTime(0.015, now, 0.7);
+        breezeFilter.frequency.setTargetAtTime(200, now, 0.8);
+        breezeGain.gain.setTargetAtTime(0.14, now, 0.8);
+        breezeLfo.frequency.setTargetAtTime(0.035, now, 0.8);
+        breezeLfoGain.gain.setTargetAtTime(45, now, 0.8);
+        leafGain.gain.setTargetAtTime(0.01, now, 0.8);
+        leafLfo.frequency.setTargetAtTime(0.028, now, 0.8);
         scheduleNightAmbience();
       } else {
-        breezeFilter.frequency.setTargetAtTime(380, now, 0.7);
-        breezeGain.gain.setTargetAtTime(0.24, now, 0.7);
-        leafGain.gain.setTargetAtTime(0.035, now, 0.7);
+        breezeFilter.frequency.setTargetAtTime(320, now, 0.8);
+        breezeGain.gain.setTargetAtTime(0.15, now, 0.8);
+        breezeLfo.frequency.setTargetAtTime(0.075, now, 0.8);
+        breezeLfoGain.gain.setTargetAtTime(75, now, 0.8);
+        leafGain.gain.setTargetAtTime(0.022, now, 0.8);
+        leafLfo.frequency.setTargetAtTime(0.05, now, 0.8);
         clearTimeout(nightTimer);
       }
+    }
+
+    function applyGain(target, duration) {
+      if (!ctx || !masterGain) return;
+      const now = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+      masterGain.gain.linearRampToValueAtTime(target, now + duration);
     }
 
     function setEnabled(enabled) {
       if (enabled) {
         if (!init()) return false;
-        if (ctx.state === 'suspended') ctx.resume();
-        const now = ctx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setTargetAtTime(0.65, now, 0.35);
-        updateMood();
+        const startPlayback = () => {
+          if (!isSoundOn) return;
+          applyGain(0.65, 0.55);
+          updateMood();
+        };
+        if (ctx.state !== 'running') {
+          ctx.resume().then(startPlayback).catch(() => {});
+        }
+        startPlayback();
       } else if (ctx) {
         clearTimeout(nightTimer);
-        const now = ctx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setTargetAtTime(0.0001, now, 0.18);
+        applyGain(0.0001, 0.25);
       }
       return true;
     }
@@ -788,8 +820,9 @@
         const body = $('#geckoBody');
         if (body) {
           body.classList.remove('react');
-          void body.offsetWidth;
+          void body.getBoundingClientRect();
           body.classList.add('react');
+          body.onanimationend = () => body.classList.remove('react');
         }
         const line = petReactions[Math.floor(Math.random() * petReactions.length)];
         customNote = `${petName()}${line}`;

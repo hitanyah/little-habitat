@@ -947,7 +947,8 @@ select:focus-visible {
 /* Scene Animations & Filters */
 .day .leaf-sway {
   transform-box: fill-box;
-  transform-origin: bottom center;
+  transform-origin: 50% 100%;
+  will-change: transform;
   animation: sway 7s ease-in-out infinite alternate;
 }
 
@@ -956,12 +957,14 @@ select:focus-visible {
 }
 
 .night .firefly {
+  will-change: opacity;
   animation: glow 3.5s ease-in-out infinite alternate;
 }
 
 .gecko {
   transform-box: fill-box;
-  transform-origin: center;
+  transform-origin: 50% 50%;
+  will-change: transform;
   animation: gecko-breathe 5s ease-in-out infinite;
 }
 
@@ -974,6 +977,7 @@ select:focus-visible {
 }
 
 .rain-drop {
+  will-change: transform, opacity;
   animation: drift 4.5s linear infinite;
 }
 
@@ -997,21 +1001,16 @@ select:focus-visible {
   outline: none;
 }
 
-.tank-scene-layer,
-.tank-bg-layer {
+.terrarium #sceneSvg {
   transition: filter .6s ease;
 }
 
-.day .tank-scene-layer {
+.terrarium.day #sceneSvg {
   filter: brightness(1.02) saturate(1.03);
 }
 
-.night .tank-scene-layer {
-  filter: brightness(.74) contrast(1.06) saturate(.78) hue-rotate(8deg);
-}
-
-.night .tank-bg-layer {
-  filter: brightness(.68) contrast(1.06) saturate(.74) hue-rotate(8deg);
+.terrarium.night #sceneSvg {
+  filter: brightness(.78) contrast(1.05) saturate(.80) hue-rotate(6deg);
 }
 
 /* Night Theme Overrides */
