@@ -392,6 +392,53 @@ select:focus-visible {
   mix-blend-mode: screen;
 }
 
+.scene-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: rgba(230, 233, 220, .82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 1;
+  transition: opacity .38s ease;
+}
+
+.scene-loading.is-ready {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 254, 250, .9);
+  border: 1px solid #dfe4d8;
+  color: #526e55;
+  box-shadow: 0 8px 24px rgba(48, 63, 48, .08);
+}
+
+.loading-spinner svg {
+  width: 20px;
+  height: 20px;
+  animation: spin 1s linear infinite;
+}
+
+.is-night .scene-loading {
+  background: rgba(22, 32, 36, .84);
+}
+
+.is-night .loading-spinner {
+  background: rgba(27, 37, 36, .92);
+  border-color: var(--line);
+  color: #b7cbb9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .3);
+}
+
 .mist-overlay {
   position: absolute;
   inset: 0;
@@ -1209,6 +1256,10 @@ select:focus-visible {
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px) scale(.99); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 /* Responsive */

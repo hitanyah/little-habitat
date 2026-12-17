@@ -205,6 +205,8 @@
   let mistTimer;
   let mistFadeTimer;
   let reactRaf = null;
+  let sceneLoadToken = 0;
+  const loadedImages = new Set();
   let customNote = '';
   let isFocus = false;
   let isSoundOn = false;
@@ -740,16 +742,10 @@
         ? { x: 34, y: t.species === 'crested' ? 514 : 484 }
         : { x: 195, y: 545 };
 
-    const reduceMotion = document.documentElement.classList.contains('reduce-motion');
-    const breatheAnim = reduceMotion
-      ? ''
-      : `<animateTransform attributeName="transform" type="translate" values="0 0; 0 -2.5; 0 0" dur="${night ? '7s' : '5s'}" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"/>`;
-
     const gecko = `
       <g id="geckoNode" class="gecko-hit" transform="translate(${geckoPos.x} ${geckoPos.y})" role="button" tabindex="0" aria-label="輕點看看${petName()}">
         <g id="geckoBody">
           <g class="gecko-breathe">
-            ${breatheAnim}
             <image href="${geckoImage}" x="0" y="0" width="${geckoSize}" height="${geckoSize}" preserveAspectRatio="xMidYMid meet"/>
           </g>
         </g>
@@ -822,6 +818,8 @@
       el.onclick = () => openPicker(el.dataset.slot);
     });
 
+    trackSceneLoading();
+
     const gNode = $('#geckoNode');
     if (gNode) {
       const react = (e) => {
@@ -840,6 +838,68 @@
         }
       };
     }
+  }
+
+  function trackSceneLoading() {
+    const overlay = $('#sceneLoading');
+    if (!overlay) return;
+    const urls = [...new Set([...$('#sceneSvg').querySelectorAll('image')].map((el) => el.getAttribute('href')).filter(Boolean))];
+    const pending = urls.filter((url) => !loadedImages.has(url));
+    const token = ++sceneLoadToken;
+
+    if (!pending.length) {
+      overlay.classList.add('is-ready');
+      return;
+    }
+
+    overlay.classList.remove('is-ready');
+    let remaining = pending.length;
+    const finish = () => {
+      if (token === sceneLoadToken) overlay.classList.add('is-ready');
+    };
+    const safetyTimer = setTimeout(finish, 6000);
+    const doneOne = (url) => {
+      loadedImages.add(url);
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearTimeout(safetyTimer);
+        finish();
+      }
+    };
+
+    pending.forEach((url) => {
+      const img = new Image();
+      img.onload = () => doneOne(url);
+      img.onerror = () => doneOne(url);
+      img.src = url;
+    });
+  }
+
+  function startAmbientMotion() {
+    if (document.documentElement.classList.contains('reduce-motion')) return;
+    function tick(now) {
+      const t = now * 0.001;
+      const swaySpeed = state.night ? 0.35 : 0.62;
+      const swayAmp = state.night ? 1.1 : 2.1;
+      const breatheSpeed = state.night ? 0.9 : 1.3;
+
+      document.querySelectorAll('.leaf-sway').forEach((el) => {
+        const cx = el.dataset.cx || 0;
+        const cy = el.dataset.cy || 0;
+        const phase = Number(el.dataset.phase) || 0;
+        const angle = Math.sin(t * swaySpeed + phase) * swayAmp;
+        el.setAttribute('transform', `rotate(${angle.toFixed(2)} ${cx} ${cy})`);
+      });
+
+      const breathe = document.querySelector('.gecko-breathe');
+      if (breathe) {
+        const ty = Math.sin(t * breatheSpeed) * -1.4 - 1.4;
+        breathe.setAttribute('transform', `translate(0 ${ty.toFixed(2)})`);
+      }
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   }
 
   function animateGeckoReact(body, size) {
@@ -890,14 +950,8 @@
     const size = slot === 'canopy' ? 545 : slot === 'ground' ? 155 : 150;
     const sway = slot === 'midPlant' ? 'leaf-sway delay' : 'leaf-sway';
     const rotate = slot === 'canopy' ? ` rotate(10 ${size / 2} ${size})` : '';
-    const reduceMotion = document.documentElement.classList.contains('reduce-motion');
-    const deg = state.night ? 1 : 1.8;
-    const dur = state.night ? '18s' : '11s';
-    const begin = slot === 'ground' ? '-3.5s' : '0s';
-    const swayAnim = reduceMotion
-      ? ''
-      : `<animateTransform attributeName="transform" type="rotate" values="-${deg} ${size / 2} ${size}; ${deg} ${size / 2} ${size}; -${deg} ${size / 2} ${size}" dur="${dur}" begin="${begin}" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1"/>`;
-    return `<g transform="translate(${x - size / 2} ${y - size})${rotate}"><g class="${sway}">${swayAnim}<image href="${image}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/></g></g>`;
+    const phase = slot === 'ground' ? 2.1 : 0;
+    return `<g transform="translate(${x - size / 2} ${y - size})${rotate}"><g class="${sway}" data-cx="${size / 2}" data-cy="${size}" data-phase="${phase}"><image href="${image}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/></g></g>`;
   }
 
   function branch(kind, x, y, slot) {
@@ -1132,5 +1186,6 @@
   }
 
   render();
+  startAmbientMotion();
   $('#undoButton').disabled = true;
 })();
