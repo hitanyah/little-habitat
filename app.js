@@ -204,6 +204,8 @@
   let toastTimer;
   let mistTimer;
   let mistFadeTimer;
+  let loadingShowTimer = null;
+  let loadingHideTimer = null;
   let reactRaf = null;
   let sceneLoadToken = 0;
   const loadedImages = new Set();
@@ -847,16 +849,42 @@
     const pending = urls.filter((url) => !loadedImages.has(url));
     const token = ++sceneLoadToken;
 
+    clearTimeout(loadingShowTimer);
+    clearTimeout(loadingHideTimer);
+
     if (!pending.length) {
       overlay.classList.add('is-ready');
       return;
     }
 
-    overlay.classList.remove('is-ready');
+    let shownAt = 0;
     let remaining = pending.length;
+
     const finish = () => {
-      if (token === sceneLoadToken) overlay.classList.add('is-ready');
+      if (token !== sceneLoadToken) return;
+      clearTimeout(loadingShowTimer);
+      if (!shownAt) {
+        overlay.classList.add('is-ready');
+        return;
+      }
+      const elapsed = performance.now() - shownAt;
+      const minVisible = 350;
+      if (elapsed < minVisible) {
+        loadingHideTimer = setTimeout(() => {
+          if (token === sceneLoadToken) overlay.classList.add('is-ready');
+        }, minVisible - elapsed);
+      } else {
+        overlay.classList.add('is-ready');
+      }
     };
+
+    // Only show loading if assets take longer than 180ms (prevents flash on fast/cached loads)
+    loadingShowTimer = setTimeout(() => {
+      if (token !== sceneLoadToken || remaining <= 0) return;
+      shownAt = performance.now();
+      overlay.classList.remove('is-ready');
+    }, 180);
+
     const safetyTimer = setTimeout(finish, 6000);
     const doneOne = (url) => {
       loadedImages.add(url);
@@ -869,7 +897,14 @@
 
     pending.forEach((url) => {
       const img = new Image();
-      img.onload = () => doneOne(url);
+      const settle = () => {
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {}).finally(() => doneOne(url));
+        } else {
+          doneOne(url);
+        }
+      };
+      img.onload = settle;
       img.onerror = () => doneOne(url);
       img.src = url;
     });
@@ -879,8 +914,8 @@
     if (document.documentElement.classList.contains('reduce-motion')) return;
     function tick(now) {
       const t = now * 0.001;
-      const swaySpeed = state.night ? 0.35 : 0.62;
-      const swayAmp = state.night ? 1.1 : 2.1;
+      const swaySpeed = state.night ? 0.38 : 0.68;
+      const swayAmp = state.night ? 1.4 : 2.6;
       const breatheSpeed = state.night ? 0.9 : 1.3;
 
       document.querySelectorAll('.leaf-sway').forEach((el) => {

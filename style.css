@@ -422,10 +422,14 @@ select:focus-visible {
   box-shadow: 0 8px 24px rgba(48, 63, 48, .08);
 }
 
-.loading-spinner svg {
+.loading-ring {
   width: 20px;
   height: 20px;
-  animation: spin 1s linear infinite;
+  border-radius: 50%;
+  border: 2.2px solid rgba(82, 110, 85, .2);
+  border-top-color: currentColor;
+  will-change: transform;
+  animation: spin .85s linear infinite;
 }
 
 .is-night .scene-loading {
@@ -437,6 +441,11 @@ select:focus-visible {
   border-color: var(--line);
   color: #b7cbb9;
   box-shadow: 0 10px 28px rgba(0, 0, 0, .3);
+}
+
+.is-night .loading-ring {
+  border-color: rgba(183, 203, 185, .2);
+  border-top-color: currentColor;
 }
 
 .mist-overlay {
